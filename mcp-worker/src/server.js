@@ -133,7 +133,7 @@ export default {
             content: [{ type: "text", text: `Hello, ${safeName}!` }]
           });
         }
-      } else if (toolName === "time") {
+    } else if (toolName === "time") {
       const now = new Date();
       const amman = new Intl.DateTimeFormat("en-GB", {
         timeZone: "Asia/Amman",
