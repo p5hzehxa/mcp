@@ -1,0 +1,38 @@
+name: Business AI build check
+
+on:
+  push:
+    branches:
+      - business-ai-v1
+      - main
+  pull_request:
+    branches:
+      - business-ai-v1
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: business-ai-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build web assets and Worker bundle (dry build only)
+        run: npm run build
+      - name: Unit tests
+        run: npm test
+      - name: TypeScript type check
+        run: npx tsc --noEmit
