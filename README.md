@@ -4,7 +4,7 @@
 
 ## Requirements
 
-- Node.js 20+
+- Node.js 22.23.4+, 24.22.1+, or 26.12.1+ (supported release lines)
 - A Wappalyzer API key in `WAPPALYZER_API_KEY`
 
 ## Install
@@ -46,7 +46,7 @@ Notes:
 - exactly one URL is accepted
 - `recursive=false` is always forced
 - unsupported async-only parameters are not exposed
-- `sets` is limited to `locale`, `email`, `phone`, `contact`, `social`, `meta`, `security`, `trackers`, `company`, `keywords`, `signals`, `createdAt`, `events`, and `all`
+- `sets` is limited to `locale`, `email`, `phone`, `contact`, `social`, `meta`, `security`, `company`, `keywords`, `signals`, `createdAt`, `events`, and `all`
 
 Output:
 
