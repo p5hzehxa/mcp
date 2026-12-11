@@ -26,6 +26,20 @@ function jsonRpcError(id, code, message) {
   return { jsonrpc: "2.0", id: id ?? null, error: { code, message } };
 }
 
+function computeCalc(op, a, b) {
+  if (typeof a !== "number" || !Number.isFinite(a) || typeof b !== "number" || !Number.isFinite(b)) {
+    return { error: "Arguments 'a' and 'b' must be finite numbers" };
+  }
+  if (op === "add") return { result: a + b };
+  if (op === "sub") return { result: a - b };
+  if (op === "mul") return { result: a * b };
+  if (op === "div") {
+    if (b === 0) return { error: "Division by zero" };
+    return { result: a / b };
+  }
+  return { error: "Unsupported operation. Use add, sub, mul, or div" };
+}
+
 export default {
   async fetch(request, env, ctx) {
     if (request.method === "OPTIONS") {
@@ -117,6 +131,19 @@ export default {
               type: "object",
               properties: {}
             }
+          },
+          {
+            name: "calc",
+            description: "Performs basic arithmetic (add, sub, mul, div) on two numbers",
+            inputSchema: {
+              type: "object",
+              required: ["op", "a", "b"],
+              properties: {
+                op: { type: "string", enum: ["add", "sub", "mul", "div"] },
+                a: { type: "number" },
+                b: { type: "number" }
+              }
+            }
           }
         ]
       });
@@ -152,6 +179,16 @@ export default {
         payload = jsonRpcResult(id, {
           content: [{ type: "text", text: `pong | ${new Date().toISOString()}` }]
         });
+      } else if (toolName === "calc") {
+        const { op, a, b } = params?.arguments || {};
+        const out = computeCalc(op, a, b);
+        if (out.error) {
+          payload = jsonRpcError(id, -32602, out.error);
+        } else {
+          payload = jsonRpcResult(id, {
+            content: [{ type: "text", text: JSON.stringify({ op, a, b, result: out.result }) }]
+          });
+        }
       } else {
         payload = jsonRpcError(id, -32601, `Unknown tool: ${toolName}`);
       }
