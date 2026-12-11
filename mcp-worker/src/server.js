@@ -28,16 +28,28 @@ function jsonRpcError(id, code, message) {
 
 export default {
   async fetch(request, env, ctx) {
-    const url = new URL(request.url);
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
         headers: {
           "Access-Control-Allow-Origin": "*",
           "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type, Authorization"
+          "Access-Control-Allow-Headers": "Content-Type, Authorization, X-API-Key"
         }
       });
+    }
+
+    const requiredKey = typeof env?.MCP_API_KEY === "string" ? env.MCP_API_KEY.trim() : "";
+    if (requiredKey) {
+      const authHeader = request.headers.get("Authorization") || "";
+      const bearerToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+      const xApiKey = (request.headers.get("X-API-Key") || "").trim();
+      if (bearerToken !== requiredKey && xApiKey !== requiredKey) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" }
+        });
+      }
     }
 
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
