@@ -5,9 +5,9 @@ import { z } from "zod";
 const MAX_NAME_LEN = 80;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX = 60;
-const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+const rateBuckets = new Map();
 
-function isRateLimited(ip: string): boolean {
+function isRateLimited(ip) {
   const now = Date.now();
   const bucket = rateBuckets.get(ip);
   if (!bucket || now > bucket.resetAt) {
@@ -18,7 +18,7 @@ function isRateLimited(ip: string): boolean {
   return bucket.count > RATE_LIMIT_MAX;
 }
 
-function sanitizeText(input: string): string {
+function sanitizeText(input){
   return input.replace(/[\u0000-\u001F\u007F<>]/g, "").trim();
 }
 
@@ -50,7 +50,7 @@ function createServer() {
 const handler = createMcpHandler(createServer);
 
 const workerHandler = {
-  async fetch(request: Request, env: Env & { MCP_API_KEY?: string }, ctx: ExecutionContext) {
+  async fetch(request, env, ctx) {
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
@@ -102,7 +102,7 @@ const workerHandler = {
 
 
 const workerExport = {
-  async fetch(request: Request, env: any, ctx: any) {
+  async fetch(request, env, ctx) {
     return await handler(request, env, ctx);
   }
 };
