@@ -103,14 +103,6 @@ export default {
             }
           },
           {
-            name: "time",
-            description: "Returns current UTC time and Asia/Amman time",
-            inputSchema: {
-              type: "object",
-              properties: {}
-            }
-          },
-          {
             name: "ping",
             description: "Returns server status and current UTC timestamp",
             inputSchema: {
@@ -133,18 +125,7 @@ export default {
             content: [{ type: "text", text: `Hello, ${safeName}!` }]
           });
         }
-      } else if (toolName === "time") {
-      const now = new Date();
-      const amman = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Asia/Amman",
-        year: "numeric", month: "2-digit", day: "2-digit",
-        hour: "2-digit", minute: "2-digit", second: "2-digit",
-        hour12: false
-      }).format(now);
-      payload = jsonRpcResult(id, {
-        content: [{ type: "text", text: JSON.stringify({ utc: now.toISOString(), asia_amman: amman }) }]
-      });
-    } else if (toolName === "ping") {
+      } else if (toolName === "ping") {
         payload = jsonRpcResult(id, {
           content: [{ type: "text", text: `pong | ${new Date().toISOString()}` }]
         });
