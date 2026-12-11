@@ -103,6 +103,14 @@ export default {
             }
           },
           {
+            name: "time",
+            description: "Returns current UTC time and Asia/Amman time",
+            inputSchema: {
+              type: "object",
+              properties: {}
+            }
+          },
+          {
             name: "ping",
             description: "Returns server status and current UTC timestamp",
             inputSchema: {
@@ -150,7 +158,5 @@ if (toolName === "time") {
     hour: "2-digit", minute: "2-digit", second: "2-digit",
     hour12: false
   }).format(now);
-  return {
-    content: [{ type: "text", text: JSON.stringify({ utc: now.toISOString(), asia_amman: amman }) }]
-  };
+
 };
